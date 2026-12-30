@@ -105,6 +105,14 @@ export async function queuePaidOrderNotification(orderId: string) {
     await client.query('ROLLBACK');
     throw error;
   } finally { client.release(); }
+
+  // Deliver newly queued paid-order notifications as part of the payment flow.
+  // Keep the durable outbox as the source of truth if a provider is temporarily unavailable.
+  try {
+    await dispatchNotifications();
+  } catch {
+    console.error('Notification dispatch failed after a paid order was queued.');
+  }
 }
 
 async function sendTelegram(token: string, method: string, body: Record<string, unknown>) {
