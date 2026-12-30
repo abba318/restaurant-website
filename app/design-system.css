@@ -7,14 +7,14 @@
   --silver-700: #46525c;
   --silver-900: #202a32;
   --silver-accent: #45515b;
-  --glass: rgba(255, 255, 255, .68);
-  --glass-strong: rgba(255, 255, 255, .84);
-  --glass-line: rgba(255, 255, 255, .8);
-  --glass-shadow: 0 18px 52px rgba(38, 48, 57, .10), 0 2px 8px rgba(38, 48, 57, .05);
+  --glass: rgba(255, 255, 255, .96);
+  --glass-strong: #fff;
+  --glass-line: rgba(255, 255, 255, .9);
+  --glass-shadow: 0 12px 30px rgba(38, 48, 57, .08), 0 2px 6px rgba(38, 48, 57, .04);
   --ink: #202a32;
   --muted: #67737c;
   --cream: #eef2f5;
-  --paper: rgba(255, 255, 255, .72);
+  --paper: #fff;
   --orange: #58656f;
   --orange-dark: #35414a;
   --line: rgba(133, 148, 159, .24);
@@ -26,11 +26,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 28px; background: #eef2f5; }
 body {
   margin: 0;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse at 12% 4%, rgba(255,255,255,.96), transparent 36rem),
-    radial-gradient(ellipse at 92% 22%, rgba(210,220,227,.55), transparent 34rem),
-    linear-gradient(145deg, #f7f9fa 0%, #e9eef2 56%, #f5f7f9 100%);
-  background-attachment: fixed;
+  background: linear-gradient(145deg, #f7f9fa 0%, #edf1f4 58%, #f5f7f9 100%);
   font-family: 'DM Sans', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
@@ -44,10 +40,10 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .payment-result-card, .empty-cart, .menu-state, .tg-order, .tg-login,
 [role="dialog"], dialog, .modal, .dropdown-menu, .cart-panel {
   border: 1px solid var(--glass-line) !important;
-  background: linear-gradient(145deg, rgba(255,255,255,.83), rgba(248,250,251,.56)) !important;
+  background: #fbfcfd !important;
   box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,.92) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(155%);
-  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .card, .dish-card, .receipt-card, .tracking-card, .metric-card, .admin-panel,
 .admin-order, .admin-login-card, .payment-result-card, .empty-cart, .cart-panel { border-radius: 22px !important; }
@@ -56,10 +52,10 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .storefront .nav, .admin-header {
   border: 1px solid rgba(255,255,255,.78) !important;
   border-radius: 0 0 20px 20px;
-  background: rgba(246,249,251,.76) !important;
-  box-shadow: 0 8px 28px rgba(38,48,57,.07), inset 0 1px 0 white;
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
+  background: rgba(246,249,251,.98) !important;
+  box-shadow: 0 6px 18px rgba(38,48,57,.06), inset 0 1px 0 white;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .storefront .nav { position: sticky; top: 0; z-index: 30; }
 .brand, .cart-link, .back-link { color: #26323a; }
@@ -98,11 +94,11 @@ button, [role="button"] { -webkit-tap-highlight-color: transparent; }
 .hero-photo { border-color: rgba(255,255,255,.88) !important; box-shadow: 0 24px 55px rgba(38,48,57,.2), 0 0 0 1px white !important; }
 .hero-photo-tag, .hero-note {
   border: 1px solid rgba(255,255,255,.94) !important;
-  background: rgba(250,252,253,.78) !important;
+  background: rgba(250,252,253,.97) !important;
   color: #26323a !important;
-  box-shadow: 0 12px 34px rgba(38,48,57,.13), inset 0 1px 0 white !important;
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 22px rgba(38,48,57,.1), inset 0 1px 0 white !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .hero-note-icon { color: #35414a !important; background: linear-gradient(145deg, white, #dce3e8) !important; }
 .hero-spark, .hero-photo-tag span { color: #697680 !important; }
@@ -145,7 +141,7 @@ button.btn, a.btn, .btn, .pay-btn, .hero-btn, .view-order-cta, .order-receipt-bu
   text-decoration: none;
   cursor: pointer;
   box-shadow: 0 6px 17px rgba(38,48,57,.10), inset 0 1px 0 white !important;
-  transition: transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
 }
 .btn, .pay-btn, .hero-btn, .tg-primary { border-radius: 999px !important; }
 .category-tab { min-height: 40px; border-color: rgba(166,178,187,.45) !important; }
@@ -159,13 +155,14 @@ button.btn, a.btn, .btn, .pay-btn, .hero-btn, .view-order-cta, .order-receipt-bu
   background: linear-gradient(145deg, #687680, #404c56) !important;
   border-color: rgba(255,255,255,.7) !important;
 }
-button:hover, [role="button"]:hover, .btn:hover, .plain-btn:hover, .text-action:hover,
-.category-tab:hover, .theme-toggle:hover, .location-button:hover, .admin-refresh:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 10px 24px rgba(38,48,57,.15), inset 0 1px 0 white !important;
-  border-color: white !important;
+@media (hover: hover) {
+  button:hover, [role="button"]:hover, .btn:hover, .plain-btn:hover, .text-action:hover,
+  .category-tab:hover, .theme-toggle:hover, .location-button:hover, .admin-refresh:hover {
+    transform: translateY(-1px);
+    border-color: white !important;
+  }
 }
-button:active, [role="button"]:active, .btn:active, .category-tab:active {
+button:not(:disabled):active, [role="button"]:not(:disabled):active, .btn:not(:disabled):active, .category-tab:not(:disabled):active {
   transform: translateY(1px) scale(.985);
   box-shadow: 0 2px 7px rgba(38,48,57,.12), inset 0 2px 4px rgba(38,48,57,.08) !important;
 }
@@ -184,8 +181,8 @@ button:disabled, .btn:disabled, .plain-btn:disabled, .admin-refresh:disabled,
 .mobile-cart-dock {
   position: fixed; z-index: 40; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom)); left: 16px;
   min-height: 66px; justify-content: space-between; padding: 10px 16px;
-  border-radius: 20px !important; background: rgba(245,248,250,.84) !important;
-  color: #202a32 !important; -webkit-backdrop-filter: blur(26px) saturate(170%); backdrop-filter: blur(26px) saturate(170%);
+  border-radius: 20px !important; background: rgba(245,248,250,.98) !important;
+  color: #202a32 !important; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 .mobile-cart-copy small { color: #65717a !important; }
 

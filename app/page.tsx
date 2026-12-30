@@ -230,6 +230,7 @@ export default function Home() {
                   alt={featuredItem?.name || 'A freshly prepared restaurant dish'}
                   className="studio-hero-image"
                   loading="eager"
+                  decoding="async"
                 />
                 <div className="studio-hero-image-shade" />
                 <span className="studio-photo-tag"><span>✦</span> Made fresh over fire</span>
@@ -265,7 +266,7 @@ export default function Home() {
               {highlights.map((item, index) => (
                 <article className="studio-highlight-card" key={item.id}>
                   <div className={'studio-highlight-image dish-tone-' + (index % 4)}>
-                    {item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" /> : <span aria-hidden="true">{['✦', '●', '◆'][index]}</span>}
+                    {item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" decoding="async" /> : <span aria-hidden="true">{['✦', '●', '◆'][index]}</span>}
                     <span className="studio-highlight-tag"><StudioIcon name="flame" /> Kitchen pick</span>
                     <strong className="studio-highlight-price">{formatPrice(item.price_kobo)}</strong>
                   </div>
@@ -338,7 +339,7 @@ export default function Home() {
                 return (
                   <article className="studio-menu-card" key={item.id}>
                     <div className={'studio-menu-image dish-tone-' + (index % 4)}>
-                      {item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" /> : <span aria-hidden="true">{['✦', '●', '◆', '✺'][index % 4]}</span>}
+                      {item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" decoding="async" /> : <span aria-hidden="true">{['✦', '●', '◆', '✺'][index % 4]}</span>}
                       <span className="studio-dish-category">{categoryName || 'From our kitchen'}</span>
                       {soldOut && <span className="studio-sold-out">Sold out</span>}
                     </div>
