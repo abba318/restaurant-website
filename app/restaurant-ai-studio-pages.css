@@ -311,3 +311,5 @@ html[data-theme="dark"] select:focus-visible { outline-color: rgba(240,169,41,.6
   html[data-theme="dark"] .kitchen-header-actions { gap: 7px; }
 }
 html[data-theme="light"] body { color-scheme: light; }
+/* Give unstyled buttons a consistent soft corner; component-specific shapes remain in charge. */
+body button { border-radius: 12px; }
