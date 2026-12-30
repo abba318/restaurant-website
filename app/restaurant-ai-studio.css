@@ -8,6 +8,7 @@
   --studio-subtle: #71717a;
   --studio-border: #2b2b2f;
   --studio-accent: #f0a929;
+  --studio-accent-fill: #f0a929;
   --studio-accent-soft: rgba(240,169,41,.14);
   --studio-glass: rgba(9,9,11,.88);
   width: 100%;
@@ -31,6 +32,7 @@ html[data-theme="light"] .studio-storefront {
   --studio-subtle: #74757b;
   --studio-border: #d6d4ce;
   --studio-accent: #c47b13;
+  --studio-accent-fill: #f0b747;
   --studio-accent-soft: rgba(196,123,19,.12);
   --studio-glass: rgba(244,243,239,.9);
 }
@@ -384,6 +386,93 @@ html[data-theme="light"] .studio-hero h1 span { background-image: linear-gradien
   .studio-mobile-cart-total>span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: var(--studio-accent); color: #1b1509; font-size: 17px; }
   .studio-storefront:has(.studio-mobile-cart) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .studio-notice { right: 14px; bottom: calc(83px + env(safe-area-inset-bottom)); left: 14px; max-width: none; font-size: 9px; }
+}
+
+/* A brighter, warmer storefront palette when customers choose light mode. */
+html[data-theme="light"] .studio-storefront {
+  --studio-bg: #f7f5ef;
+  --studio-bg-deep: #eeeae0;
+  --studio-panel: #fff;
+  --studio-panel-raised: #f5f2ea;
+  --studio-text: #1c1b19;
+  --studio-muted: #55534e;
+  --studio-subtle: #706d66;
+  --studio-border: #d7d2c8;
+  --studio-accent: #8d4e00;
+  --studio-accent-fill: #f0b747;
+  --studio-accent-soft: rgba(141,78,0,.1);
+  --studio-glass: rgba(250,248,243,.92);
+}
+html[data-theme="light"] .studio-hero::before {
+  background-image: radial-gradient(rgba(28,27,25,.1) .7px,transparent .7px);
+  opacity: .13;
+}
+html[data-theme="light"] .studio-brand-mark,
+html[data-theme="light"] .studio-brand-logo {
+  border-color: #dfd7c6;
+  background: linear-gradient(145deg,#fff,#eee8d9);
+  color: var(--studio-accent);
+}
+html[data-theme="light"] .studio-cart-button {
+  border-color: #d79b32;
+  background: linear-gradient(120deg,#f6c55f,#e8a92f);
+  color: #211706 !important;
+  box-shadow: 0 7px 17px rgba(151,98,15,.16);
+}
+html[data-theme="light"] .studio-cart-count {
+  background: rgba(255,255,255,.62);
+  color: #392607;
+}
+html[data-theme="light"] .studio-hero {
+  background: radial-gradient(ellipse at 75% 38%,rgba(226,173,77,.18),transparent 36%),linear-gradient(118deg,#eee9dd,#faf8f3 66%);
+}
+html[data-theme="light"] .studio-hero-visual {
+  border-color: #e0d9ca;
+  background: linear-gradient(145deg,rgba(255,255,255,.9),rgba(255,255,255,.54));
+  box-shadow: 0 22px 55px rgba(67,54,30,.16);
+}
+html[data-theme="light"] .studio-button-primary {
+  border-color: #d39830;
+  background: linear-gradient(120deg,#f6c45b,#e7a52b);
+  color: #211706 !important;
+  box-shadow: 0 10px 24px rgba(156,105,24,.18);
+}
+html[data-theme="light"] .studio-button-primary:hover { background: #f8cf78; }
+html[data-theme="light"] .studio-button-secondary {
+  border-color: #d7d2c8;
+  background: rgba(255,255,255,.82);
+  color: #282520 !important;
+}
+html[data-theme="light"] .studio-button-secondary:hover { border-color: #b7a16e; background: #fff; }
+html[data-theme="light"] .studio-category-tabs button.is-active {
+  border-color: #d39830;
+  background: var(--studio-accent-fill);
+  color: #211706;
+}
+html[data-theme="light"] .studio-add-button {
+  border-color: #d39830;
+  background: var(--studio-accent-fill);
+  color: #211706;
+}
+html[data-theme="light"] .studio-add-button span { color: #62400a; }
+html[data-theme="light"] .studio-add-button:hover:not(:disabled) {
+  border-color: #b77916;
+  background: #f6c96d;
+}
+html[data-theme="light"] .studio-skeleton > div {
+  background: linear-gradient(100deg,#eeeae0 20%,#e2ddd1 42%,#eeeae0 64%);
+  background-size: 200% 100%;
+}
+html[data-theme="light"] .studio-mobile-cart {
+  border-color: #ded8cb;
+  background: rgba(255,255,255,.96);
+  color: #1c1b19 !important;
+  box-shadow: 0 12px 30px rgba(47,39,24,.18);
+}
+html[data-theme="light"] .studio-mobile-cart-copy small { color: #706d66; }
+html[data-theme="light"] .studio-mobile-cart-total > span {
+  background: var(--studio-accent-fill);
+  color: #211706;
 }
 @media (max-width: 380px) {
   .studio-brand-copy strong { max-width: 110px; font-size: 10px; }

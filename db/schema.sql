@@ -2,6 +2,12 @@ CREATE TABLE IF NOT EXISTS categories(
  id SERIAL PRIMARY KEY,
  name TEXT NOT NULL UNIQUE
 );
+CREATE TABLE IF NOT EXISTS menu_images(
+ id UUID PRIMARY KEY,
+ content_type TEXT NOT NULL CHECK(content_type IN ('image/jpeg','image/png','image/webp')),
+ image_data BYTEA NOT NULL,
+ created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
 CREATE TABLE IF NOT EXISTS menu_items(
  id SERIAL PRIMARY KEY,
  category_id INTEGER REFERENCES categories(id) ON DELETE SET NULL,

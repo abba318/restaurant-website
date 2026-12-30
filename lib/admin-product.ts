@@ -31,7 +31,9 @@ export function parseAdminProduct(value: unknown): { data?: AdminProductInput; e
   if (input.available !== undefined && typeof input.available !== 'boolean') return { error: 'Availability must be true or false.' };
   if (stockQuantity !== null && (!Number.isSafeInteger(stockQuantity) || stockQuantity < 0 || stockQuantity > 1_000_000)) return { error: 'Stock must be a whole number from 0 to 1,000,000, or blank to leave it untracked.' };
   if (imageUrl.length > 2048) return { error: 'Photo URL is too long.' };
-  if (imageUrl && !/^\/uploads\/menu\/[0-9a-f-]+\.(?:jpg|png|webp)$/i.test(imageUrl)) {
+  const storedImagePath = /^\/uploads\/menu\/[0-9a-f-]+\.(?:jpg|png|webp)$/i.test(imageUrl)
+    || /^\/api\/menu\/images\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(imageUrl);
+  if (imageUrl && !storedImagePath) {
     try {
       if (new URL(imageUrl).protocol !== 'https:') return { error: 'Photo URL must use HTTPS.' };
     } catch {
