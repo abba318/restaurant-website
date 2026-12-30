@@ -1,5 +1,6 @@
 'use client';
 
+import './admin-dashboard.css';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import StaffMessages from '@/components/staff-messages';
@@ -12,6 +13,30 @@ type Order = { id: string; customer_name: string; customer_email: string; custom
 type ProductForm = { name: string; description: string; price: string; categoryId: string; imageUrl: string; available: boolean; stockQuantity: string };
 type StaffUser = { id: number; email: string; role: 'owner' | 'staff' | 'kitchen'; created_at: string };
 type Reservation = { id: number; customer_name: string; customer_email: string; customer_phone: string; reservation_date: string; reservation_time: string; party_size: number; notes: string; status: string; reservation_fee_kobo: number; payment_status: string; created_at: string };
+type AdminView = 'overview' | 'orders' | 'menu' | 'reservations' | 'messages' | 'settings';
+type SettingsPanel = 'restaurant' | 'team' | 'security' | 'telegram';
+type AdminModal = 'restaurant' | 'staff' | 'account' | 'telegram' | 'product' | null;
+type AdminIconName = 'overview' | 'orders' | 'menu' | 'reservations' | 'messages' | 'restaurant' | 'staff' | 'account' | 'telegram' | 'visitors' | 'refresh' | 'plus' | 'close' | 'arrow';
+
+function AdminIcon({ name }: { name: AdminIconName }) {
+  const common = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" {...common}>
+    {name === 'overview' && <><path d="m3.5 10 8.5-7 8.5 7"/><path d="M5.5 9v11h13V9M9 20v-6h6v6"/></>}
+    {name === 'orders' && <><path d="M6 3.5h8l4 4V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5v4h4M8 12h8M8 16h8"/></>}
+    {name === 'menu' && <><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M17 3v18M17 3c2 2 3 5 3 8h-3"/></>}
+    {name === 'reservations' && <><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 17h3"/></>}
+    {name === 'messages' && <><path d="M4 5.5h16v12H9l-5 3v-15Z"/><path d="M8 10h8M8 13.5h5"/></>}
+    {name === 'restaurant' && <><path d="M4 20h16M6 20V9l6-5 6 5v11M9 12h.01M15 12h.01M10 20v-5h4v5"/></>}
+    {name === 'staff' && <><circle cx="9" cy="8" r="3"/><path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.5a3 3 0 0 1 0 5.8M18 14a4 4 0 0 1 2.5 4v2"/></>}
+    {name === 'account' && <><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></>}
+    {name === 'telegram' && <><path d="m21 4-4 17-5-6-4 3 1-6 10-6-13 5-3-1 18-6Z"/></>}
+    {name === 'visitors' && <><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></>}
+    {name === 'refresh' && <><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></>}
+    {name === 'plus' && <><path d="M12 5v14M5 12h14"/></>}
+    {name === 'close' && <><path d="m6 6 12 12M18 6 6 18"/></>}
+    {name === 'arrow' && <><path d="M5 12h14M13 6l6 6-6 6"/></>}
+  </svg>;
+}
 
 const emptyForm: ProductForm = { name: '', description: '', price: '', categoryId: '', imageUrl: '', available: true, stockQuantity: '0' };
 const orderStatuses = ['pending', 'confirmed', 'preparing', 'ready', 'out_for_delivery', 'delivered', 'completed', 'cancelled'];
@@ -70,6 +95,10 @@ async function prepareMenuPhoto(file: File): Promise<File> {
 }
 
 export default function Admin() {
+  const [view, setView] = useState<AdminView>('overview');
+  const [settingsPanel, setSettingsPanel] = useState<SettingsPanel>('restaurant');
+  const [modal, setModal] = useState<AdminModal>(null);
+  const modalRef = useRef<HTMLDialogElement>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -107,6 +136,18 @@ export default function Admin() {
   const photoInput = useRef<HTMLInputElement>(null);
   const [restaurantLocationBusy, setRestaurantLocationBusy] = useState(false);
   const [restaurantLocationMessage, setRestaurantLocationMessage] = useState('');
+
+  useEffect(() => {
+    const dialog = modalRef.current;
+    if (!modal || !dialog) return;
+    if (!dialog.open) dialog.showModal();
+    return () => { if (dialog.open) dialog.close(); };
+  }, [modal]);
+
+  function closeModal() {
+    if (modal === 'product') { setEditing(null); setForm(emptyForm); }
+    setModal(null);
+  }
 
   const loadDashboard = useCallback(async () => {
     setLoadingDashboard(true);
@@ -154,6 +195,7 @@ export default function Admin() {
     try {
       await readResponse(await fetch('/api/admin/password', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({currentPassword,newPassword}) }));
       setCurrentPassword(''); setNewPassword(''); setMessage('Your password has been changed.');
+      setModal(null);
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to change password.'); }
     finally { setBusy(false); }
   }
@@ -320,7 +362,7 @@ export default function Admin() {
 
   async function saveSettings(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setMessage('');
-    try { const saved = await readResponse<typeof settings>(await fetch('/api/admin/settings', {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(settings)})); setSettings(saved); setMessage('Restaurant settings saved.'); }
+    try { const saved = await readResponse<typeof settings>(await fetch('/api/admin/settings', {method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(settings)})); setSettings(saved); setMessage('Restaurant settings saved.'); setModal(null); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Unable to save restaurant settings.'); }
     finally { setBusy(false); }
   }
@@ -341,6 +383,7 @@ export default function Admin() {
       setProducts((current) => wasEditing ? current.map((product) => product.id === saved.id ? saved : product) : [saved, ...current]);
       setForm(emptyForm);
       setEditing(null);
+      setModal(null);
       setMessage(wasEditing ? 'Product changes saved.' : 'Product published to the menu.');
     } catch (cause) {
       setMessage('');
@@ -370,7 +413,13 @@ export default function Admin() {
   function editProduct(product: Product) {
     setEditing(product.id);
     setForm({ name: product.name, description: product.description || '', price: String(product.price_kobo / 100), categoryId: product.category_id ? String(product.category_id) : '', imageUrl: product.image_url || '', available: product.available, stockQuantity: product.stock_quantity === null ? '' : String(product.stock_quantity) });
-    document.getElementById('product-editor')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setModal('product');
+  }
+
+  function addProduct() {
+    setEditing(null);
+    setForm(emptyForm);
+    setModal('product');
   }
 
   async function removeProduct(id: number) {
@@ -416,42 +465,75 @@ export default function Admin() {
   );
 
   const publishedProducts = products.filter((product) => product.available && (product.stock_quantity === null || product.stock_quantity > 0)).length;
+  const pendingOrderCount = orders.filter((order) => order.status === 'pending').length;
+  const pendingReservationCount = reservations.filter((reservation) => reservation.status === 'pending').length;
 
   return (
     <main className="wrap admin-shell">
       <header className="admin-header">
         <Link href="/" className="brand"><span className="brand-mark">R</span> Restaurant <span className="admin-label">STAFF</span></Link>
-        <div className="admin-header-actions"><ThemeToggle />{canManageStaff && <Link className="plain-btn visitor-log-nav-link" href="/admin/visitors">Visitor IP log</Link>}<span className="admin-session-label"><span /> Secure staff session</span><button className="plain-btn" onClick={logout} disabled={busy}>Sign out</button></div>
+        <div className="admin-header-actions"><ThemeToggle /><span className="admin-session-label"><span /> Secure staff session</span><button className="plain-btn" onClick={logout} disabled={busy}>Sign out</button></div>
       </header>
 
-      <section className="admin-welcome"><div><p className="eyebrow">YOUR RESTAURANT, AT A GLANCE</p><h1>Dashboard</h1><p className="muted">Manage your menu and keep every order moving.</p></div><button className="admin-refresh" onClick={loadDashboard} disabled={loadingDashboard}>{loadingDashboard ? 'Refreshing…' : '↻ Refresh'}</button></section>
+      <section className="admin-welcome"><div><p className="eyebrow">RESTAURANT OPERATIONS</p><h1>{view === 'overview' ? 'Dashboard' : view === 'orders' ? 'Orders' : view === 'menu' ? 'Menu' : view === 'reservations' ? 'Reservations' : view === 'messages' ? 'Messages' : 'Settings'}</h1><p className="muted">A calm place to keep service moving.</p></div><button className="admin-refresh" onClick={loadDashboard} disabled={loadingDashboard}><AdminIcon name="refresh" />{loadingDashboard ? 'Refreshing…' : 'Refresh'}</button></section>
+
+      <nav className="admin-tabs" aria-label="Staff dashboard sections">
+        {([
+          ['overview', 'Overview', 'overview'], ['orders', 'Orders', 'orders'], ['menu', 'Menu', 'menu'],
+          ['reservations', 'Bookings', 'reservations'], ['messages', 'Messages', 'messages'], ['settings', 'Settings', 'restaurant'],
+        ] as const).map(([key, label, icon]) => <button key={key} type="button" className={`admin-tab${view === key ? ' is-active' : ''}`} aria-current={view === key ? 'page' : undefined} onClick={() => setView(key)}><AdminIcon name={icon} /><span>{label}</span>{key === 'orders' && orders.length > 0 && <b className="admin-tab-count">{orders.length}</b>}</button>)}
+        {canManageStaff && <Link className="admin-tab admin-tab-link" href="/admin/visitors"><AdminIcon name="visitors" /><span>Visitors</span></Link>}
+      </nav>
 
       {error && <p className="admin-error admin-banner" role="alert">{error}</p>}
       {message && <p className="admin-success admin-banner" role="status">{message}</p>}
 
-      <StaffMessages orders={orders} />
-
-      <section className="admin-metrics" aria-label="Restaurant summary">
+      <section className="admin-metrics" aria-label="Restaurant summary" hidden={view !== 'overview'}>
         <article className="metric-card"><span className="metric-icon">↗</span><span className="metric-label">Orders this month</span><strong>{dashboardStats.orders}</strong><small>{dashboardStats.paid_orders} payments received</small></article>
         <article className="metric-card"><span className="metric-icon">₦</span><span className="metric-label">Paid revenue this month</span><strong>{formatPrice(Number(dashboardStats.revenue_kobo))}</strong><small>Confirmed payments only</small></article>
         <article className="metric-card"><span className="metric-icon">▦</span><span className="metric-label">Published dishes</span><strong>{publishedProducts}</strong><small>{categories.length} menu categories</small></article>
       </section>
 
-      <section className="admin-panel"><div className="admin-panel-heading"><div><p className="eyebrow">TELEGRAM BOT</p><h2>Link your Telegram account</h2><p className="muted">Generate a one time code, then send the command below to your bot in a private chat.</p></div><button className="btn" type="button" onClick={() => void createTelegramLink()}>Generate link code</button></div>{telegramLinkCode && <div className="admin-success" role="status"><span>Command: <code>/link {telegramLinkCode}</code> · expires in 10 minutes</span><button className="text-action" type="button" onClick={() => void copyTelegramLinkCommand()}>{telegramLinkCopied ? 'Copied' : 'Copy command'}</button></div>}</section>
+      <section className="admin-home-grid" hidden={view !== 'overview'} aria-label="Dashboard overview">
+        <article className="admin-home-card admin-attention-card">
+          <div className="admin-home-card-heading"><div><p className="eyebrow">SERVICE PULSE</p><h2>What needs you?</h2></div><span className="admin-live-dot" aria-label="Live updates on" /></div>
+          <button type="button" className="admin-attention-row" onClick={() => { setView('orders'); setOrderFilter('pending'); }}><span className="admin-attention-icon"><AdminIcon name="orders" /></span><span><strong>Pending orders</strong><small>Review and move them forward</small></span><b>{pendingOrderCount}</b><AdminIcon name="arrow" /></button>
+          <button type="button" className="admin-attention-row" onClick={() => setView('reservations')}><span className="admin-attention-icon"><AdminIcon name="reservations" /></span><span><strong>New bookings</strong><small>Confirm table requests</small></span><b>{pendingReservationCount}</b><AdminIcon name="arrow" /></button>
+          <button type="button" className="admin-attention-row" onClick={() => setView('menu')}><span className="admin-attention-icon"><AdminIcon name="menu" /></span><span><strong>Menu availability</strong><small>{products.length - publishedProducts} dishes hidden or out of stock</small></span><b>{publishedProducts}</b><AdminIcon name="arrow" /></button>
+        </article>
+        <article className="admin-home-card admin-latest-card">
+          <div className="admin-home-card-heading"><div><p className="eyebrow">LATEST ACTIVITY</p><h2>Recent orders</h2></div><button className="admin-inline-link" type="button" onClick={() => setView('orders')}>All orders <AdminIcon name="arrow" /></button></div>
+          {orders.slice(0, 4).length === 0 ? <div className="admin-home-empty"><span><AdminIcon name="orders" /></span><strong>No orders yet</strong><p>New customer orders will show up here.</p></div> : <div className="admin-recent-orders">{orders.slice(0, 4).map((order) => <button type="button" className="admin-recent-order" key={order.id} onClick={() => setView('orders')}><span className="admin-recent-avatar">{order.customer_name.trim().charAt(0).toUpperCase() || 'C'}</span><span className="admin-recent-copy"><strong>{order.customer_name}</strong><small>#{order.id.slice(0, 8).toUpperCase()} · {formatDate(order.created_at)}</small></span><span className={`admin-recent-status ${order.status === 'pending' ? 'is-pending' : ''}`}>{order.status.replaceAll('_', ' ')}</span><strong className="admin-recent-total">{formatPrice(order.total_kobo)}</strong></button>)}</div>}
+        </article>
+      </section>
 
-      <section className="admin-panel"><div className="admin-panel-heading"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Change your password</h2><p className="muted">Use at least 12 characters.</p></div></div><form className="product-form" onSubmit={changePassword}><label className="field"><span>Current password</span><input type="password" autoComplete="current-password" value={currentPassword} onChange={(e)=>setCurrentPassword(e.target.value)} required /></label><label className="field"><span>New password</span><input type="password" autoComplete="new-password" minLength={12} maxLength={256} value={newPassword} onChange={(e)=>setNewPassword(e.target.value)} required /></label><div><button className="btn" disabled={busy}>Change password</button></div></form></section>
-      {canManageStaff && <section className="admin-panel"><div className="admin-panel-heading"><div><p className="eyebrow">OWNER TOOLS</p><h2>Staff accounts</h2><p className="muted">Kitchen accounts open a focused preparation screen.</p></div></div><form className="product-form" onSubmit={addStaff}><label className="field"><span>Email</span><input type="email" autoComplete="off" value={newStaffEmail} onChange={(e)=>setNewStaffEmail(e.target.value)} required maxLength={254}/></label><label className="field"><span>Temporary password</span><input type="password" autoComplete="new-password" minLength={12} maxLength={256} value={newStaffPassword} onChange={(e)=>setNewStaffPassword(e.target.value)} required /></label><label className="field"><span>Access level</span><select value={newStaffRole} onChange={(e)=>setNewStaffRole(e.target.value as 'staff'|'owner'|'kitchen')}><option value="staff">Staff</option><option value="kitchen">Kitchen</option><option value="owner">Owner</option></select></label><div><button className="btn" disabled={busy}>Create account</button></div></form><div className="product-list">{staff.map((user)=><article className="product-row staff-row" key={user.id}><div className="product-row-copy"><h3>{user.email}</h3><p>{user.role} account</p></div><button className="text-action danger staff-remove-button" type="button" onClick={()=>void removeStaff(user.id)}>Remove</button></article>)}</div></section>}
+      {view === 'messages' && <section className="admin-view-panel"><div className="admin-view-heading"><div><p className="eyebrow">TEAM INBOX</p><h2>Messages and order notes</h2><p className="muted">Keep customer updates and staff notes together.</p></div></div><StaffMessages orders={orders} /></section>}
 
-      <section className="admin-panel"><div className="admin-panel-heading"><div><p className="eyebrow">BUSINESS DETAILS</p><h2>Restaurant and receipt settings</h2></div></div><form className="product-form" onSubmit={saveSettings}>
+      <div className="admin-settings-layout" hidden={view !== 'settings'}>
+        <nav className="admin-settings-tabs" aria-label="Settings sections">
+          {([
+            ['restaurant', 'Restaurant', 'restaurant'], ['team', 'Staff accounts', 'staff'],
+            ['security', 'Account security', 'account'], ['telegram', 'Telegram', 'telegram'],
+          ] as const).map(([key, label, icon]) => <button key={key} type="button" className={`admin-settings-tab${settingsPanel === key ? ' is-active' : ''}`} aria-current={settingsPanel === key ? 'page' : undefined} onClick={() => setSettingsPanel(key)}><AdminIcon name={icon} /><span>{label}</span></button>)}
+        </nav>
+
+      <section className="admin-panel" hidden={settingsPanel !== 'telegram'}><div className="admin-panel-heading"><div><p className="eyebrow">TELEGRAM BOT</p><h2>Link your Telegram account</h2><p className="muted">Generate a one time code, then send the command below to your bot in a private chat.</p></div><button className="btn" type="button" onClick={() => void createTelegramLink()}>Generate link code</button></div>{telegramLinkCode && <div className="admin-success" role="status"><span>Command: <code>/link {telegramLinkCode}</code> · expires in 10 minutes</span><button className="text-action" type="button" onClick={() => void copyTelegramLinkCommand()}>{telegramLinkCopied ? 'Copied' : 'Copy command'}</button></div>}</section>
+
+      <section className="admin-panel" hidden={settingsPanel !== 'security'}><div className="admin-panel-heading"><div><p className="eyebrow">ACCOUNT SECURITY</p><h2>Change your password</h2><p className="muted">Use at least 12 characters.</p></div></div><form className="product-form" onSubmit={changePassword}><label className="field"><span>Current password</span><input type="password" autoComplete="current-password" value={currentPassword} onChange={(e)=>setCurrentPassword(e.target.value)} required /></label><label className="field"><span>New password</span><input type="password" autoComplete="new-password" minLength={12} maxLength={256} value={newPassword} onChange={(e)=>setNewPassword(e.target.value)} required /></label><div><button className="btn" disabled={busy}>Change password</button></div></form></section>
+      {canManageStaff && <section className="admin-panel" hidden={settingsPanel !== 'team'}><div className="admin-panel-heading"><div><p className="eyebrow">OWNER TOOLS</p><h2>Staff accounts</h2><p className="muted">Kitchen accounts open a focused preparation screen.</p></div></div><form className="product-form" onSubmit={addStaff}><label className="field"><span>Email</span><input type="email" autoComplete="off" value={newStaffEmail} onChange={(e)=>setNewStaffEmail(e.target.value)} required maxLength={254}/></label><label className="field"><span>Temporary password</span><input type="password" autoComplete="new-password" minLength={12} maxLength={256} value={newStaffPassword} onChange={(e)=>setNewStaffPassword(e.target.value)} required /></label><label className="field"><span>Access level</span><select value={newStaffRole} onChange={(e)=>setNewStaffRole(e.target.value as 'staff'|'owner'|'kitchen')}><option value="staff">Staff</option><option value="kitchen">Kitchen</option><option value="owner">Owner</option></select></label><div><button className="btn" disabled={busy}>Create account</button></div></form><div className="product-list">{staff.map((user)=><article className="product-row staff-row" key={user.id}><div className="product-row-copy"><h3>{user.email}</h3><p>{user.role} account</p></div><button className="text-action danger staff-remove-button" type="button" onClick={()=>void removeStaff(user.id)}>Remove</button></article>)}</div></section>}
+
+      <section className="admin-panel" hidden={settingsPanel !== 'restaurant'}><div className="admin-panel-heading"><div><p className="eyebrow">BUSINESS DETAILS</p><h2>Restaurant and receipt settings</h2></div></div><form className="product-form" onSubmit={saveSettings}>
         {([['name','Restaurant name'],['logoUrl','Logo URL (HTTPS)'],['phone','Contact phone'],['email','Contact email'],['address','Restaurant address'],['openingHours','Opening hours'],['receiptFooter','Receipt footer']] as const).map(([key,title])=>key==='address'?<div className="field location-field" key={key}><label htmlFor="restaurant-address">{title}</label><textarea id="restaurant-address" value={settings.address} onChange={(e)=>setSettings({...settings,address:e.target.value})} maxLength={500} rows={3}/><button className="location-button" type="button" onClick={shareRestaurantLocation} disabled={restaurantLocationBusy}>{restaurantLocationBusy?'Getting location…':'⌖ Add current location'}</button>{restaurantLocationMessage && <small className="location-message" role="status" aria-live="polite">{restaurantLocationMessage}</small>}</div>:<label className="field" key={key}><span>{title}</span><input value={settings[key]} onChange={(e)=>setSettings({...settings,[key]:e.target.value})} maxLength={500}/></label>)}
         <label className="field"><span>Delivery fee (₦)</span><input type="number" min="0" step="0.01" value={settings.deliveryFeeKobo/100} onChange={(e)=>setSettings({...settings,deliveryFeeKobo:Math.round(Number(e.target.value)*100)})}/></label>
         <label className="availability-toggle"><input type="checkbox" checked={settings.reservationFree} onChange={(e)=>setSettings({...settings,reservationFree:e.target.checked})}/><span>Table reservations are free</span></label>
         <label className="field"><span>Reservation fee per booking (₦)</span><input type="number" min="0" step="0.01" value={settings.reservationFeeKobo/100} disabled={settings.reservationFree} onChange={(e)=>setSettings({...settings,reservationFeeKobo:Math.round(Number(e.target.value)*100)})}/><small>Customers pay this fee securely through Paystack when they book.</small></label>
         <label className="availability-toggle"><input type="checkbox" checked={settings.deliveryEnabled} onChange={(e)=>setSettings({...settings,deliveryEnabled:e.target.checked})}/><span>Enable delivery</span></label><label className="availability-toggle"><input type="checkbox" checked={settings.pickupEnabled} onChange={(e)=>setSettings({...settings,pickupEnabled:e.target.checked})}/><span>Enable pickup</span></label><div><button className="btn" disabled={busy}>Save restaurant settings</button></div>
       </form></section>
-      {popularItems.length>0 && <section className="admin-panel"><div className="admin-panel-heading"><div><p className="eyebrow">CUSTOMER FAVOURITES</p><h2>Popular items</h2></div></div><p>{popularItems.map((item)=>`${item.name} (${item.quantity})`).join(' · ')}</p></section>}
+      </div>
 
-      <section className="admin-panel" aria-labelledby="reservations-title">
+      {popularItems.length>0 && view === 'menu' && <section className="admin-panel admin-popular-panel"><div className="admin-panel-heading"><div><p className="eyebrow">CUSTOMER FAVOURITES</p><h2>Popular items</h2></div></div><p>{popularItems.map((item)=>`${item.name} (${item.quantity})`).join(' · ')}</p></section>}
+
+      <section className="admin-panel" hidden={view !== 'reservations'} aria-labelledby="reservations-title">
         <div className="admin-panel-heading list-heading"><div><p className="eyebrow">TABLE BOOKINGS</p><h2 id="reservations-title">Reservations <span className="count-pill">{reservations.length}</span></h2><p className="muted">Review booking requests and confirm them with customers.</p></div></div>
         {reservations.length === 0 ? <div className="admin-empty"><strong>No table requests yet</strong><p>Customer reservation requests will appear here.</p></div> : <div className="order-list">{reservations.map((reservation) => (
           <article className="admin-order reservation-row" key={reservation.id}>
@@ -462,8 +544,9 @@ export default function Admin() {
         ))}</div>}
       </section>
 
-      <section className="admin-panel product-editor" id="product-editor">
-        <div className="admin-panel-heading"><div><p className="eyebrow">MENU MANAGEMENT</p><h2>{editing ? 'Edit dish' : 'Add a dish'}</h2><p className="muted">Set the name, price, and details customers see.</p></div>{editing && <button className="plain-btn" type="button" onClick={() => { setEditing(null); setForm(emptyForm); }}>Cancel edit</button>}</div>
+      {modal === 'product' && <dialog ref={modalRef} className="admin-modal" aria-labelledby="product-modal-title" onCancel={(event) => { event.preventDefault(); closeModal(); }}>
+      <section className="admin-panel product-editor">
+        <div className="admin-modal-heading"><div><p className="eyebrow">MENU MANAGEMENT</p><h2 id="product-modal-title">{editing ? 'Edit dish' : 'Add a dish'}</h2><p className="muted">Set the name, price, and details customers see.</p></div><button className="admin-modal-close" type="button" aria-label="Close dish editor" onClick={closeModal}><AdminIcon name="close" /></button></div>
         <form className="product-form" onSubmit={saveProduct}>
           <label className="field"><span>Dish name</span><input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required maxLength={120} placeholder="e.g. Jollof rice with grilled chicken" /></label>
           <label className="field"><span>Price (₦)</span><input type="number" inputMode="decimal" min="0.01" step="0.01" value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} required placeholder="0.00" /></label>
@@ -476,9 +559,10 @@ export default function Admin() {
           <div className="product-form-actions"><button className="btn" type="submit" disabled={busy || uploadingPhoto}>{busy ? 'Saving…' : uploadingPhoto ? 'Uploading photo…' : editing ? 'Save changes' : 'Publish dish'} <span aria-hidden="true">→</span></button></div>
         </form>
       </section>
+      </dialog>}
 
-      <section className="admin-panel" aria-labelledby="products-title">
-        <div className="admin-panel-heading list-heading"><div><p className="eyebrow">YOUR CATALOG</p><h2 id="products-title">Menu items <span className="count-pill">{products.length}</span></h2></div></div>
+      <section className="admin-panel admin-menu-view" hidden={view !== 'menu'} aria-labelledby="products-title">
+        <div className="admin-panel-heading list-heading"><div><p className="eyebrow">YOUR CATALOG</p><h2 id="products-title">Menu items <span className="count-pill">{products.length}</span></h2></div><button className="btn admin-add-dish" type="button" onClick={addProduct}><AdminIcon name="plus" />Add dish</button></div>
         {products.length === 0 ? <div className="admin-empty"><strong>Your menu is ready for its first dish</strong><p>Publish a dish above and it’ll be available to customers.</p></div> : <div className="product-list">{products.map((product) => (
           <article className="product-row" key={product.id}>
             <div className="product-thumb">{product.image_url ? <img src={product.image_url} alt="" loading="lazy" /> : <span aria-hidden="true">✦</span>}</div>
@@ -489,7 +573,7 @@ export default function Admin() {
         ))}</div>}
       </section>
 
-      <section className="admin-panel" aria-labelledby="orders-title">
+      <section className="admin-panel admin-orders-view" hidden={view !== 'orders'} aria-labelledby="orders-title">
         <div className="admin-panel-heading list-heading"><div><p className="eyebrow">FULFILLMENT</p><h2 id="orders-title">Customer orders <span className="count-pill">{orders.length}</span></h2><p className="muted">Orders appear here with payment and delivery details.</p></div></div>
         <div className="order-filters"><input aria-label="Search orders" placeholder="Search name, phone, email, or order number" value={orderSearch} onChange={(e)=>setOrderSearch(e.target.value)}/><select aria-label="Filter order status" value={orderFilter} onChange={(e)=>setOrderFilter(e.target.value)}><option value="">All statuses</option>{orderStatuses.map((s)=><option key={s} value={s}>{s.replaceAll('_',' ')}</option>)}</select><select aria-label="Filter fulfillment method" value={fulfillmentFilter} onChange={(e)=>setFulfillmentFilter(e.target.value)}><option value="">Delivery and pickup</option><option value="delivery">Delivery only</option><option value="pickup">Pickup only</option></select></div>
         {orders.length === 0 ? <div className="admin-empty"><strong>No matching orders</strong><p>Try another fulfillment method, status, or search.</p></div> : <div className="order-list">{orders.map((order) => (
